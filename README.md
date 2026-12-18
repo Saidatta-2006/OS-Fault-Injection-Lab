@@ -225,8 +225,8 @@ This project was built by two contributors with **equal contribution**. Both wor
 
 | Contributor | GitHub | Role |
 |---|---|---|
-| **Namburu Shravya** | [@AP24110011696](https://github.com/AP24110011696) | Co-developer |
-| **Sai Datta Tanakala** | — | Co-developer |
+| **Namburu Sravya** | [@AP24110011696](https://github.com/AP24110011696) | Co-developer |
+| **Sai Datta Tanakala** | saidatta-2006 | Co-developer |
 
 **Shared work by both contributors:**
 - **Fault injection:** the seven fault injectors (signals, cgroups, tmpfs, rlimits, forks)
