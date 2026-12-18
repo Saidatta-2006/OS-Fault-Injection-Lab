@@ -1,12 +1,47 @@
-# OS Fault Injection Lab
+<div align="center">
 
-Break a Linux system on purpose, watch it get detected and repaired, and measure how long each step takes.
+# 🧪 OS Fault Injection Lab
+
+**Break a Linux system on purpose, watch it get detected and repaired, and measure how long each step takes.**
+
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-cgroups_v2-FCC624?logo=linux&logoColor=black)
+![Tests](https://img.shields.io/badge/tests-40_passing-brightgreen)
+![Recovery](https://img.shields.io/badge/recovery_success-100%25-success)
+
+</div>
 
 The lab is written in Python and runs inside Docker. It uses signals, `/proc`, cgroups v2, tmpfs, `psutil` and `stress-ng`.
 
-**Maintained by:** Tankala SaiDatta
+---
+
+## 📑 Table of Contents
+
+1. [What It Does](#1-what-it-does)
+2. [The Seven Faults](#2-the-seven-faults)
+3. [Architecture & Data Flow](#3-architecture--data-flow)
+4. [Project Structure](#4-project-structure)
+5. [Safety Guarantees](#5-safety-guarantees)
+6. [Quick Start](#6-quick-start)
+7. [Results](#7-results)
+8. [Charts](#8-charts)
+9. [Limitations](#9-limitations)
+10. [Tech Stack](#10-tech-stack)
+11. [Contributors](#11-contributors)
 
 ---
+
+## ✨ Highlights
+
+- **7 real OS faults**: process kill, memory pressure, CPU hog, process hang, disk full, FD exhaustion and zombie leak
+- **Fully automated loop**: every fault goes `INJECTED → DETECTED → RECOVERED` with no manual steps
+- **Measured, not claimed**: MTTD and MTTR recorded over 120 randomized trials, with **100% recovery success**
+- **Safe by design**: runs only inside a disposable Docker container; a pre-flight check refuses to run on the host
+- **Tested**: 40 unit tests using Python's built-in `unittest`
+
+---
+
 
 ## 1. What It Does
 
@@ -167,3 +202,40 @@ MTTD includes each fault's own ramp-up time (configured fill/leak/spawn speed) p
 - **100% success ≠ real-world robustness.** The recovery mechanisms work for the faults as injected; real failures arrive with partial state, concurrent causes, and network effects that this lab does not model.
 - **Resume vs restart: MTTR flips, recovery cost does not.** The MTTR difference between the two process_hang strategies is dominated by detection-time variance and flips between runs, but the recovery action cost itself differs consistently (resume about 0.01s, restart about 0.1s) because restarting has to launch a new process. The interesting qualitative difference — resume keeps possibly-corrupt state — is not measured here.
 - **One fault at a time.** Faults are never combined; cascading failures are out of scope.
+
+---
+
+## 10. Tech Stack
+
+| Area | Tools |
+|---|---|
+| Language | Python 3 |
+| Runtime & isolation | Docker, Docker Compose (privileged container) |
+| OS mechanisms | Signals (`SIGKILL`, `SIGSTOP`, `SIGCONT`), `/proc`, cgroups v2, tmpfs, rlimits, `fork()` |
+| Monitoring | `psutil` |
+| Load generation | `stress-ng` |
+| Results & charts | JSONL event log, CSV, 4 generated charts |
+| Testing | `unittest` (stdlib), 40 tests |
+
+---
+
+## 11. Contributors
+
+This project was built by two contributors with **equal contribution**. Both worked together across design, implementation, testing and documentation.
+
+| Contributor | GitHub | Role |
+|---|---|---|
+| **Namburu Shravya** | [@AP24110011696](https://github.com/AP24110011696) | Co-developer |
+| **Sai Datta Tanakala** | — | Co-developer |
+
+**Shared work by both contributors:**
+- **Fault injection:** the seven fault injectors (signals, cgroups, tmpfs, rlimits, forks)
+- **Detection:** the monitor polling loop and threshold-based detectors with debouncing
+- **Recovery:** the supervisor (restart / resume) and resource-reclaiming recovery logic
+- **Experiments:** trial runner, MTTD/MTTR metrics, CSV results and charts
+- **Safety & testing:** pre-flight safety check, per-trial cleanup and the 40 unit tests
+- **Documentation:** README, PRD, architecture and per-fault design notes
+
+---
+
+<div align="center">⭐ If you found this project useful, consider giving it a star!</div>
